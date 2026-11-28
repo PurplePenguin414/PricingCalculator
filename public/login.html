@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextWave Pricing - Sign in</title><link rel="stylesheet" href="app.css?v=2"></head>
+<body><div class="login"><h2>NextWave Pricing</h2><p class="sub" id="sub">Sign in</p>
+<form class="card" id="f" autocomplete="on">
+<input id="u" placeholder="Username" autocomplete="username" required>
+<input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
+<input id="p2" type="password" placeholder="Repeat password" autocomplete="new-password" style="display:none">
+<button class="btn p" style="width:100%" id="go">Sign in</button><div class="msg" id="m"></div></form></div>
+<script>
+let setup=false;
+fetch('/api/auth/status').then(r=>r.json()).then(s=>{
+  if(s.signedIn){location.href='/';return}
+  setup=s.needsSetup;
+  if(setup){document.getElementById('sub').textContent='First run: create your account (12+ characters for the password). This only appears once.';
+    document.getElementById('p2').style.display='';document.getElementById('go').textContent='Create account';
+    document.getElementById('p').autocomplete='new-password'}
+});
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();const m=document.getElementById('m');m.textContent='';
+  const u=document.getElementById('u').value,p=document.getElementById('p').value;
+  if(setup&&p!==document.getElementById('p2').value){m.textContent='Passwords do not match';return}
+  const r=await fetch(setup?'/api/auth/setup':'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  const j=await r.json();if(r.ok)location.href='/';else m.textContent=j.error||'Failed';
+});
+</script></body></html>

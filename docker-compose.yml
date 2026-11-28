@@ -1,0 +1,11 @@
+services:
+  nextwave-pricing:
+    build: .
+    container_name: nextwave-pricing
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3100:3000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
